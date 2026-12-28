@@ -4,8 +4,10 @@ declare(strict_types=1);
 
 namespace Softavis\TurnstileBundle\Tests\Transport;
 
+use Composer\InstalledVersions;
 use GuzzleHttp\Psr7\HttpFactory;
 use PHPUnit\Framework\TestCase;
+use Softavis\Turnstile\Exception\ResponseException;
 use Softavis\Turnstile\HttpTurnstileVerifier;
 use Softavis\Turnstile\VerificationRequest;
 use Symfony\Component\HttpClient\MockHttpClient;
@@ -38,6 +40,24 @@ final class DefaultTransportTest extends TestCase
         self::assertSame('https://challenges.cloudflare.com/turnstile/v0/siteverify', $captured['url']);
         self::assertSame('secret=secret&response=token', self::body($captured['body']));
         self::assertStringContainsString('application/x-www-form-urlencoded', implode(',', $captured['headers']['content-type']));
+    }
+
+    public function testMalformedSiteverifyResponseFailsWithoutRetrying(): void
+    {
+        $client = new MockHttpClient(new MockResponse('invalid-json'));
+        $factory = new HttpFactory();
+        $verifier = new HttpTurnstileVerifier('secret', new Psr18Client($client, $factory, $factory), $factory, $factory);
+
+        try {
+            $verifier->verify(new VerificationRequest(response: 'token'));
+            self::fail('Invalid JSON must fail verification.');
+        } catch (ResponseException $exception) {
+            self::assertSame(1, $client->getRequestsCount());
+            self::assertStringNotContainsString('invalid-json', $exception->getMessage());
+            if (version_compare(InstalledVersions::getVersion('softavis/turnstile') ?? '0', '2.0.0', '>=')) {
+                self::assertNull($exception->getPrevious());
+            }
+        }
     }
 
     private static function body(mixed $body): string

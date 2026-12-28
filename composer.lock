@@ -4,7 +4,7 @@
         "Read more about it at https://getcomposer.org/doc/01-basic-usage.md#installing-dependencies",
         "This file is @generated automatically"
     ],
-    "content-hash": "2d9ea684739fde0dcc83d505b154e7a2",
+    "content-hash": "d684dae968778b1abf870b6b1af32fa5",
     "packages": [
         {
             "name": "guzzlehttp/psr7",
