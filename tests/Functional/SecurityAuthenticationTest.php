@@ -58,14 +58,15 @@ final class SecurityAuthenticationTest extends TestCase
     {
         [$client, $verifier, $provider] = $this->createClient();
         $loadsBeforeRequest = $provider->loads;
-        $verifier->response = new TransportException(new \RuntimeException('private transport details'));
+        $verifier->response = new TransportException();
+        $failureMessage = $verifier->response->getMessage();
 
         $this->submitFormLogin($client, 'correct-password', 'token');
 
         self::assertSame(302, $client->getResponse()->getStatusCode());
         self::assertCount(1, $verifier->requests);
         self::assertSame($loadsBeforeRequest, $provider->loads);
-        self::assertStringNotContainsString('private transport details', $client->getResponse()->getContent());
+        self::assertStringNotContainsString($failureMessage, $client->getResponse()->getContent());
     }
 
     #[RunInSeparateProcess]

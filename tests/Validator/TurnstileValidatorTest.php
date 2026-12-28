@@ -49,7 +49,7 @@ final class TurnstileValidatorTest extends TestCase
     public function testOperationalFailureUsesUnavailableMessage(): void
     {
         $verifier = new StubVerifier();
-        $verifier->response = new TransportException(new \RuntimeException('transport details'));
+        $verifier->response = new TransportException();
         $validator = $this->createValidator($verifier);
         $violations = $validator->validate('token', new Turnstile());
 
