@@ -74,20 +74,14 @@ jobs:
           $path = "composer.json";
           $composer = json_decode(file_get_contents($path), true, flags: JSON_THROW_ON_ERROR);
           $lock = json_decode(file_get_contents("composer.lock"), true, flags: JSON_THROW_ON_ERROR);
-          $packages = array_merge($lock["packages"] ?? [], $lock["packages-dev"] ?? []);
-          foreach (["require", "require-dev"] as $section) {
-              foreach ($composer[$section] as $package => $constraint) {
-                  if (str_starts_with($package, "symfony/") && !str_ends_with($package, "-contracts") && !str_starts_with($package, "symfony/polyfill-")) {
-                      $packages[] = ["name" => $package];
-                  }
-              }
-          }
           $composer["require"]["softavis/turnstile"] = getenv("CORE_CONSTRAINT");
           $composer["require"]["guzzlehttp/psr7"] = getenv("PSR7_CONSTRAINT");
-          foreach ($packages as $package) {
-              $name = $package["name"];
-              if (str_starts_with($name, "symfony/") && !str_ends_with($name, "-contracts") && !str_starts_with($name, "symfony/polyfill-")) {
-                  $composer["require"][$name] = getenv("SYMFONY_SERIES").".*";
+          foreach (["require" => "packages", "require-dev" => "packages-dev"] as $section => $group) {
+              $names = array_merge(array_keys($composer[$section]), array_column($lock[$group] ?? [], "name"));
+              foreach (array_unique($names) as $name) {
+                  if (str_starts_with($name, "symfony/") && !str_ends_with($name, "-contracts") && !str_starts_with($name, "symfony/polyfill-")) {
+                      $composer[$section][$name] = getenv("SYMFONY_SERIES").".*";
+                  }
               }
           }
           file_put_contents($path, json_encode($composer, JSON_PRETTY_PRINT | JSON_UNESCAPED_SLASHES).PHP_EOL);
