@@ -15,6 +15,7 @@ This bundle exists to provide Symfony integration on top of [`softavis/turnstile
 
 - PHP 8.2+ with Symfony 7.4 LTS, or PHP 8.4.1+ with Symfony 8.1 (Symfony's own requirement).
 - Symfony 8.0 is not supported. See [Requirements](docs/index.md#requirements).
+- Verification core `softavis/turnstile` 1.x or 2.x. Both use the same bundle configuration.
 - Symfony Security is optional (only for login protection).
 
 ## Getting started
@@ -24,6 +25,14 @@ This bundle exists to provide Symfony integration on top of [`softavis/turnstile
 ```sh
 composer require softavis/turnstile-bundle
 ```
+
+To require core 2.x and its mandatory exception redaction, run:
+
+```sh
+composer require softavis/turnstile-bundle "softavis/turnstile:^2.0"
+```
+
+If you supply a custom verifier, review the [core 2.0 upgrade notes](https://github.com/softavis/turnstile/blob/2.0.0/README.md#upgrading-from-1x-to-20). Construct `TransportException` and `ResponseException` without arguments and do not rely on a previous exception.
 
 ### 2. Register the bundle
 

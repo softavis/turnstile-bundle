@@ -150,7 +150,7 @@ final class TurnstilePassportListenerTest extends TestCase
     {
         foreach ([
             new VerificationResult(false),
-            new TransportException(new \RuntimeException('secret transport detail')),
+            new TransportException(),
         ] as $response) {
             $verifier = new StubVerifier();
             $verifier->response = $response;
@@ -173,7 +173,7 @@ final class TurnstilePassportListenerTest extends TestCase
                 self::fail('Invalid verification must reject authentication.');
             } catch (CustomUserMessageAuthenticationException $exception) {
                 self::assertSame('softavis_turnstile.authentication_failed', $exception->getMessage());
-                self::assertStringNotContainsString('secret transport detail', $exception->getMessage());
+                self::assertNull($exception->getPrevious());
             }
         }
     }
